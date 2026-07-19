@@ -14,24 +14,62 @@ This is a lightweight, static single-page website that introduces Snnr Limited a
 
 ## Tech stack
 
-- Plain HTML and CSS — no frameworks, no build step.
+- [Astro](https://astro.build/) for static site generation.
+- Markdown content collections for homepage copy, service cards, products, careers, contact content, and blog posts.
 - [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans) via Google Fonts.
 
 ## Project structure
 
 ```
 src/
-├── index.html   # Page content and structure
-└── styles.css   # Styling and layout
+├── components/       # Small reusable Astro components
+├── content/          # Markdown content collections
+│   ├── blog/         # Blog posts
+│   ├── careers/      # Career cards
+│   ├── contact/      # Contact copy and details
+│   ├── products/     # Portfolio/product cards
+│   ├── services/     # Service cards
+│   └── site/         # Homepage, navigation, and footer copy
+├── layouts/          # Shared page layout
+├── pages/            # Astro routes
+└── styles/           # Global CSS
 ```
 
 ## Running locally
 
-Open `src/index.html` directly in a browser, or serve the `src/` folder with any static file server:
+Install dependencies and start the Astro dev server:
 
 ```bash
-npx serve src
+npm install
+npm run dev
 ```
+
+Build the static site:
+
+```bash
+npm run build
+```
+
+The generated site is written to `dist/`.
+
+## Editing content
+
+Most site content is Markdown-backed:
+
+- Edit homepage metadata, navigation, hero copy, section headings, about stats, and footer text in `src/content/site/home.md`.
+- Edit service cards in `src/content/services/*.md`.
+- Edit portfolio cards in `src/content/products/*.md`.
+- Edit career cards in `src/content/careers/*.md`.
+- Edit contact details in `src/content/contact/contact.md`.
+- Add blog posts in `src/content/blog/*.md`.
+
+Blog posts are published automatically when `draft: false` is set in frontmatter.
+
+## Deployment
+
+GitHub Pages is deployed by `.github/workflows/deploy.yml` on pushes to `main`. The workflow installs dependencies, builds Astro, and uploads `dist/` with `actions/deploy-pages`.
+
+The custom domain is preserved through `public/CNAME`, which Astro copies to `dist/CNAME` during the build.
 
 ## License
 
