@@ -1,0 +1,49 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const home = await getEntry('site', 'home');
+
+if (!home) {
+  throw new Error('Missing required site content: src/content/site/home.md');
+}
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const formatDate = new Intl.DateTimeFormat('en-NZ', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<BaseLayout title={`Blog | ${home.data.brand}`} description="Notes from Snnr Limited on AI, IoT, Azure, and software product development.">
+  <section class="page-hero">
+    <p class="section-label">Blog</p>
+    <h1 class="section-title">Writing about software built to last</h1>
+    <p class="section-sub">Markdown-powered notes on AI, IoT, Azure, product development, and the lessons behind Snnr's work.</p>
+  </section>
+
+  <section class="blog-list-section">
+    {posts.length > 0 ? (
+      <div class="blog-list">
+        {posts.map((post) => (
+          <article class="blog-card">
+            <p class="blog-meta">{formatDate.format(post.data.pubDate)} · {post.data.author}</p>
+            <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
+            <p>{post.data.description}</p>
+            {post.data.tags.length > 0 && (
+              <div class="roadmap-tags">
+                {post.data.tags.map((tag) => <span class="roadmap-tag">{tag}</span>)}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p class="section-sub">No published posts yet.</p>
+    )}
+  </section>
+</BaseLayout>

@@ -1,0 +1,206 @@
+---
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import LineBreakText from '../components/LineBreakText.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+function sortByOrder<T extends { data: { order: number } }>(entries: T[]): T[] {
+  return entries.sort((a, b) => a.data.order - b.data.order);
+}
+
+const [home, contactEntry, serviceEntries, productEntries, careerEntries] = await Promise.all([
+  getEntry('site', 'home'),
+  getEntry('contact', 'contact'),
+  getCollection('services'),
+  getCollection('products'),
+  getCollection('careers'),
+]);
+
+if (!home) {
+  throw new Error('Missing required site content: src/content/site/home.md');
+}
+
+if (!contactEntry) {
+  throw new Error('Missing required contact content: src/content/contact/contact.md');
+}
+
+const renderEntries = async <T extends CollectionEntry<'services'> | CollectionEntry<'products'> | CollectionEntry<'careers'>>(
+  entries: T[],
+) => Promise.all(entries.map(async (entry) => ({ entry, ...(await render(entry)) })));
+
+const [services, products, careers, contact] = await Promise.all([
+  renderEntries(sortByOrder(serviceEntries)),
+  renderEntries(sortByOrder(productEntries)),
+  renderEntries(sortByOrder(careerEntries)),
+  render(contactEntry),
+]);
+
+const { hero, sections } = home.data;
+const ContactContent = contact.Content;
+---
+
+<BaseLayout title={home.data.title} description={home.data.description}>
+  <div class="hero">
+    <span class="hero-badge">{hero.badge}</span>
+    <h1><LineBreakText text={hero.title} /></h1>
+    <p>{hero.description}</p>
+    <div class="hero-actions">
+      <a href={hero.primaryAction.href} class:list={['btn', hero.primaryAction.variant === 'primary' ? 'btn-primary' : 'btn-ghost']}>
+        {hero.primaryAction.label}
+      </a>
+      <a href={hero.secondaryAction.href} class:list={['btn', hero.secondaryAction.variant === 'primary' ? 'btn-primary' : 'btn-ghost']}>
+        {hero.secondaryAction.label}
+      </a>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <section id="services">
+    <p class="section-label">{sections.services.label}</p>
+    <h2 class="section-title"><LineBreakText text={sections.services.title} /></h2>
+    {sections.services.subtitle && <p class="section-sub">{sections.services.subtitle}</p>}
+    <div class="cards">
+      {services.map(({ entry, Content }) => (
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">{entry.data.icon}</div>
+          <h3>{entry.data.title}</h3>
+          <Content />
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="portfolio">
+    <p class="section-label">{sections.portfolio.label}</p>
+    <h2 class="section-title"><LineBreakText text={sections.portfolio.title} /></h2>
+    {sections.portfolio.subtitle && <p class="section-sub">{sections.portfolio.subtitle}</p>}
+
+    <div class="product-grid">
+      {products.map(({ entry, Content }) => (
+        <article class="product-card">
+          <div class="product-card-header">
+            <div class="product-icon" aria-hidden="true">{entry.data.icon}</div>
+            <div>
+              <h3 class="product-name">{entry.data.title}</h3>
+              <p class="product-full-name">{entry.data.fullName}</p>
+            </div>
+            <span class="product-badge">{entry.data.status}</span>
+          </div>
+          <div class="product-description">
+            <Content />
+          </div>
+          {entry.data.roadmap.length > 0 && (
+            <div class="product-roadmap">
+              <p class="product-forms-label">On the roadmap</p>
+              <div class="roadmap-tags">
+                {entry.data.roadmap.map((tag) => <span class="roadmap-tag">{tag}</span>)}
+              </div>
+            </div>
+          )}
+          {entry.data.links.length > 0 && (
+            <div class="product-links">
+              {entry.data.links.map((link) => (
+                link.disabled ? (
+                  <span
+                    class:list={[
+                      'btn',
+                      link.variant === 'primary' ? 'btn-primary' : 'btn-ghost',
+                      'btn-disabled',
+                    ]}
+                    aria-disabled="true"
+                  >
+                    {link.label}
+                    {link.note && <span class="coming-soon">{link.note}</span>}
+                  </span>
+                ) : (
+                  <a
+                    href={link.href}
+                    class:list={[
+                      'btn',
+                      link.variant === 'primary' ? 'btn-primary' : 'btn-ghost',
+                    ]}
+                  >
+                    {link.label}
+                    {link.note && <span class="coming-soon">{link.note}</span>}
+                  </a>
+                )
+              ))}
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="about">
+    <div class="about-grid">
+      <div class="about-text">
+        <p class="section-label">{sections.about.label}</p>
+        <h2 class="section-title"><LineBreakText text={sections.about.title} /></h2>
+        {sections.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        <a href={sections.about.action.href} class:list={['btn', sections.about.action.variant === 'primary' ? 'btn-primary' : 'btn-ghost']}>
+          {sections.about.action.label}
+        </a>
+      </div>
+      <div class="about-stat-grid">
+        {sections.about.stats.map((stat) => (
+          <div class="stat-card">
+            <div class="stat-value">{stat.value}</div>
+            <div class="stat-label">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="careers" class="careers">
+    <p class="section-label">{sections.careers.label}</p>
+    <h2 class="section-title"><LineBreakText text={sections.careers.title} /></h2>
+    {sections.careers.subtitle && <p class="section-sub">{sections.careers.subtitle}</p>}
+    <div class="cards">
+      {careers.map(({ entry, Content }) => (
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">{entry.data.icon}</div>
+          <h3>{entry.data.title}</h3>
+          <Content />
+        </article>
+      ))}
+    </div>
+    <div class="careers-cta">
+      <a href="mailto:sinan.nar@gmail.com" class="btn btn-primary">Reach out &rarr;</a>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section id="contact">
+    <div class="contact-wrapper">
+      <div class="contact-info">
+        <p class="section-label">{contactEntry.data.label}</p>
+        <h2 class="section-title"><LineBreakText text={contactEntry.data.title} /></h2>
+        <ContactContent />
+        {contactEntry.data.details.map((detail) => (
+          <div class="contact-detail">
+            <span aria-hidden="true">{detail.icon}</span>
+            {detail.href ? <a href={detail.href}>{detail.text}</a> : <span>{detail.text}</span>}
+          </div>
+        ))}
+      </div>
+      <form action={`mailto:${contactEntry.data.form.recipientEmail}`} method="post" enctype="text/plain" aria-label="Contact form">
+        <label class="sr-only" for="contact-name">{contactEntry.data.form.nameLabel}</label>
+        <input id="contact-name" name="name" type="text" placeholder={contactEntry.data.form.namePlaceholder} autocomplete="name" required />
+        <label class="sr-only" for="contact-email">{contactEntry.data.form.emailLabel}</label>
+        <input id="contact-email" name="email" type="email" placeholder={contactEntry.data.form.emailPlaceholder} autocomplete="email" required />
+        <label class="sr-only" for="contact-message">{contactEntry.data.form.messageLabel}</label>
+        <textarea id="contact-message" name="message" placeholder={contactEntry.data.form.messagePlaceholder} required></textarea>
+        <button type="submit" class="btn btn-primary">{contactEntry.data.form.submitLabel}</button>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
