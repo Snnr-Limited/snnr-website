@@ -13,8 +13,12 @@ details:
     text: sinannar@snnr.co.nz
     href: mailto:sinannar@snnr.co.nz
 form:
+  recipientEmail: sinannar@snnr.co.nz
+  nameLabel: Your name
   namePlaceholder: Your name
+  emailLabel: Your email
   emailPlaceholder: Your email
+  messageLabel: Project or inquiry details
   messagePlaceholder: Tell us about your project or inquiry…
   submitLabel: Send message →
 ---

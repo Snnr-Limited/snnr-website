@@ -48,9 +48,6 @@ const site = defineCollection({
         ),
       }),
       careers: sectionSchema,
-      contact: sectionSchema.extend({
-        intro: z.string(),
-      }),
     }),
     footer: z.object({
       copyright: z.string(),
@@ -105,8 +102,12 @@ const contact = defineCollection({
       }),
     ),
     form: z.object({
+      recipientEmail: z.string().email(),
+      nameLabel: z.string(),
       namePlaceholder: z.string(),
+      emailLabel: z.string(),
       emailPlaceholder: z.string(),
+      messageLabel: z.string(),
       messagePlaceholder: z.string(),
       submitLabel: z.string(),
     }),

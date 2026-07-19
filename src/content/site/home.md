@@ -68,10 +68,6 @@ sections:
       Work on things
       that matter
     subtitle: We're always looking for talented developers and motivated interns who want to build real products, ship real code, and grow alongside a company from the ground up.
-  contact:
-    label: Contact
-    title: Let's talk
-    intro: Whether you have a project in mind, want to explore a partnership, or are curious about what we're building — we'd love to hear from you.
 footer:
   copyright: © 2026 Snnr Limited. All rights reserved.
   creditPrefix: Founded by
